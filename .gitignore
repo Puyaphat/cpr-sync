@@ -1,0 +1,14 @@
+node_modules/
+**/node_modules/
+
+.env
+.env.*
+!.env.example
+
+dist/
+**/dist/
+.output/
+.vercel/
+.netlify/
+
+*.logpulse-classroom/src/lib/oracleJdk-27/
