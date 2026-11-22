@@ -169,19 +169,19 @@ function Register() {
 
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Field label={t("reg.fullName")} error={errors.name}>
-          <Input placeholder="e.g. Chuenkamon Trakulnit" autoComplete="name" value={form.name} onChange={set("name")} aria-invalid={!!errors.name} />
+          <Input placeholder="e.g. Somsak Jaidee" autoComplete="name" value={form.name} onChange={set("name")} aria-invalid={!!errors.name} />
         </Field>
         <Field label={t("reg.email")} error={errors.email}>
-          <Input type="email" placeholder="you@hospital.ac.th" autoComplete="email" value={form.email} onChange={set("email")} aria-invalid={!!errors.email} />
+          <Input type="email" placeholder="you@gmail.com" autoComplete="email" value={form.email} onChange={set("email")} aria-invalid={!!errors.email} />
         </Field>
         {isInstructor ? (
           <>
             <Field label={t("reg.hospital")} error={errors.institution}>
-              <Input placeholder="e.g. Siriraj Hospital, Faculty of Medicine" value={form.institution} onChange={set("institution")} aria-invalid={!!errors.institution} />
+              <Input placeholder="e.g. Walailak Hospital" value={form.institution} onChange={set("institution")} aria-invalid={!!errors.institution} />
             </Field>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label={t("reg.position")} error={errors.position}>
-                <Input placeholder="e.g. Nurse instructor" value={form.position} onChange={set("position")} aria-invalid={!!errors.position} />
+                <Input placeholder="e.g. Lecturer" value={form.position} onChange={set("position")} aria-invalid={!!errors.position} />
               </Field>
               <Field label={t("reg.cert")} hint={t("common.optional")}>
                 <Input placeholder="e.g. BLS-TH-2026-0142" value={form.certificateNo} onChange={set("certificateNo")} />
@@ -191,7 +191,7 @@ function Register() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             <Field label={t("reg.school")} error={errors.institution}>
-              <Input placeholder="e.g. Faculty of Nursing" value={form.institution} onChange={set("institution")} aria-invalid={!!errors.institution} />
+              <Input placeholder="e.g. School of Informatics , Walailak University" value={form.institution} onChange={set("institution")} aria-invalid={!!errors.institution} />
             </Field>
             <Field label={t("reg.studentId")} hint={t("common.optional")}>
               <Input placeholder="e.g. 6512345" value={form.studentId} onChange={set("studentId")} />

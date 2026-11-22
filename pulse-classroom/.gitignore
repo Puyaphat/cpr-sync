@@ -34,3 +34,5 @@ dist-ssr
 .env
 .env.*
 !.env.examplesrc/lib/oracleJdk-27/
+
+src/lib/oracleJdk-27/

@@ -70,7 +70,7 @@ function Login() {
         <Field label={t("login.email")}>
           <div className="relative">
             <Mail className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input type="email" autoComplete="email" placeholder="you@hospital.ac.th" value={email} onChange={(e) => setEmail(e.target.value)} className="pl-11" />
+            <Input type="email" autoComplete="email" placeholder="you@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} className="pl-11" />
           </div>
         </Field>
         <Field label={t("login.password")}>

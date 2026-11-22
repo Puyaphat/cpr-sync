@@ -47,7 +47,7 @@ function Welcome() {
         </div>
         <div className="flex flex-1 flex-col px-6 pb-8 pt-7">
           <span className="w-fit rounded-full border border-navy-foreground/25 bg-navy-foreground/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-navy-foreground/90">
-            Mobile Web App UX/UI Festival 2026
+            {t("welcome.badge")}
           </span>
           <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.1] tracking-tight">
             {t("welcome.tagline")}
