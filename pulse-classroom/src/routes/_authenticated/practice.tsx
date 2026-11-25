@@ -53,7 +53,13 @@ function Practice() {
   const { status } = engine;
 
   return (
-    <Screen title={t("prac.title")} subtitle={t("prac.subtitle", { rhythm: prefs.rhythm })} back={false}>
+    <Screen
+      title={t("prac.title")}
+      subtitle={t("prac.subtitle", { rhythm: prefs.rhythm })}
+      back={false}
+      nav={status === "idle"}
+      bodyClassName="landscape:gap-2 landscape:px-3 landscape:pt-2 landscape:pb-20 landscape:min-h-0 landscape:overflow-y-auto"
+    >
       {status === "idle" && (
         <Card className="space-y-3">
           <div className="text-sm font-bold">{t("prac.rhythm")}</div>

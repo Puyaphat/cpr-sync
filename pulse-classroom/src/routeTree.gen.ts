@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as GuestPracticeRouteImport } from './routes/guest-practice'
+import { Route as GuestSummaryRouteImport } from './routes/guest-summary'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -34,6 +36,16 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuestPracticeRoute = GuestPracticeRouteImport.update({
+  id: '/guest-practice',
+  path: '/guest-practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuestSummaryRoute = GuestSummaryRouteImport.update({
+  id: '/guest-summary',
+  path: '/guest-summary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -115,6 +127,8 @@ const AuthenticatedRoomRoomIdRoute = AuthenticatedRoomRoomIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/guest-practice': typeof GuestPracticeRoute
+  '/guest-summary': typeof GuestSummaryRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -133,6 +147,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/guest-practice': typeof GuestPracticeRoute
+  '/guest-summary': typeof GuestSummaryRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -153,6 +169,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/guest-practice': typeof GuestPracticeRoute
+  '/guest-summary': typeof GuestSummaryRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -173,6 +191,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/guest-practice'
+    | '/guest-summary'
     | '/login'
     | '/register'
     | '/reset-password'
@@ -191,6 +211,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/guest-practice'
+    | '/guest-summary'
     | '/login'
     | '/register'
     | '/reset-password'
@@ -210,6 +232,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/guest-practice'
+    | '/guest-summary'
     | '/login'
     | '/register'
     | '/reset-password'
@@ -230,6 +254,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  GuestPracticeRoute: typeof GuestPracticeRoute
+  GuestSummaryRoute: typeof GuestSummaryRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -249,6 +275,20 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guest-practice': {
+      id: '/guest-practice'
+      path: '/guest-practice'
+      fullPath: '/guest-practice'
+      preLoaderRoute: typeof GuestPracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guest-summary': {
+      id: '/guest-summary'
+      path: '/guest-summary'
+      fullPath: '/guest-summary'
+      preLoaderRoute: typeof GuestSummaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -395,6 +435,8 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  GuestPracticeRoute: GuestPracticeRoute,
+  GuestSummaryRoute: GuestSummaryRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,

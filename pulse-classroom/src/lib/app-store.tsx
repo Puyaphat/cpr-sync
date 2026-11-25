@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
 import type { PracticeSession, Rhythm, SeriesPoint, SessionMetrics } from "./cpr";
 import { claimPendingInstructorCode } from "./instructor";
 
 export type Role = "instructor" | "trainee";
+export type GuestSession = PracticeSession | null;
 
 export type AppUser = {
   id: string;
@@ -43,6 +44,11 @@ type Ctx = {
   ready: boolean;
   user: AppUser | null;
   sessions: PracticeSession[];
+  guestSession: GuestSession;
+  setGuestSession: (session: PracticeSession | null) => void;
+  isGuest: boolean;
+  startGuest: () => void;
+  exitGuest: () => void;
   prefs: Preferences;
   toggleTheme: () => void;
   setRhythm: (r: Rhythm) => void;
@@ -89,12 +95,12 @@ async function loadUser(id: string, email: string, meta: Record<string, unknown>
   const user: AppUser = {
     id,
     email,
-    name: profile?.full_name || (typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : "Trainee"),
+    name: profile?.["full_name"] || (typeof meta["full_name"] === "string" ? meta["full_name"] : typeof meta["name"] === "string" ? meta["name"] : "Trainee"),
     role: roles?.some((r) => r.role === "instructor") ? "instructor" : "trainee",
-    institution: profile?.institution ?? "",
-    studentId: profile?.student_id,
-    position: profile?.position,
-    certificateNo: profile?.certificate_no,
+    institution: profile?.["institution"] ?? "",
+    studentId: profile?.["student_id"] ?? null,
+    position: profile?.["position"] ?? null,
+    certificateNo: profile?.["certificate_no"] ?? null,
   };
   return { user, sessions: (rows ?? []).map(mapSession) };
 }
@@ -105,6 +111,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [prefsLoaded, setPrefsLoaded] = useState(false);
   const [user, setUser] = useState<AppUser | null>(null);
   const [sessions, setSessions] = useState<PracticeSession[]>([]);
+  const [guestSession, setGuestSession] = useState<GuestSession>(null);
+  const [isGuest, setIsGuest] = useState(false);
   const [ready, setReady] = useState(false);
 
   const hydrate = useCallback(async (authUser: { id: string; email?: string; user_metadata?: Record<string, unknown> } | null) => {
@@ -133,7 +141,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setPrefsLoaded(true);
 
     let alive = true;
-    supabase.auth.getUser().then(({ data }) => alive && hydrate(data.user));
+    supabase.auth.getUser().then(({ data }) => {
+      if (alive) {
+        void hydrate(data.user);
+      }
+    });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
@@ -174,16 +186,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setSessions([]);
   }, []);
+  const startGuest = useCallback(() => {
+    setUser(null);
+    setSessions([]);
+    setGuestSession(null);
+    setIsGuest(true);
+  }, []);
+
+  const exitGuest = useCallback(() => {
+    setGuestSession(null);
+    setIsGuest(false);
+  }, []);
 
   const updateProfile = useCallback<Ctx["updateProfile"]>(
     async (p) => {
       if (!user) return;
-      const patch: Record<string, string | null> = { updated_at: new Date().toISOString() };
-      if (p.name !== undefined) patch.full_name = p.name;
-      if (p.institution !== undefined) patch.institution = p.institution;
-      if (p.studentId !== undefined) patch.student_id = p.studentId || null;
-      if (p.position !== undefined) patch.position = p.position || null;
-      if (p.certificateNo !== undefined) patch.certificate_no = p.certificateNo || null;
+      const patch: TablesUpdate<"profiles"> = {
+        updated_at: new Date().toISOString(),
+      };
+      if (p.name !== undefined) patch["full_name"] = p.name;
+      if (p.institution !== undefined) patch["institution"] = p.institution;
+      if (p.studentId !== undefined) patch["student_id"] = p.studentId || null;
+      if (p.position !== undefined) patch["position"] = p.position || null;
+      if (p.certificateNo !== undefined) patch["certificate_no"] = p.certificateNo || null;
       const { error } = await supabase.from("profiles").update(patch).eq("id", user.id);
       if (error) throw error;
       setUser((u) => (u ? { ...u, ...p } : u));
@@ -230,16 +255,44 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ready,
       user,
       sessions,
+      guestSession,
+      setGuestSession,
+      isGuest,
+      startGuest,
+      exitGuest,
       prefs,
-      toggleTheme: () => setPrefs((p) => ({ ...p, theme: p.theme === "dark" ? "light" : "dark" })),
-      setRhythm: (rhythm) => setPrefs((p) => ({ ...p, rhythm })),
-      setSettings: (s) => setPrefs((p) => ({ ...p, settings: { ...p.settings, ...s } })),
+      toggleTheme: () =>
+        setPrefs((p) => ({
+          ...p,
+          theme: p.theme === "dark" ? "light" : "dark",
+        })),
+      setRhythm: (rhythm) =>
+        setPrefs((p) => ({ ...p, rhythm })),
+      setSettings: (s) =>
+        setPrefs((p) => ({
+          ...p,
+          settings: { ...p.settings, ...s },
+        })),
       updateProfile,
       saveSession,
       refresh,
       signOut,
     }),
-    [ready, user, sessions, prefs, updateProfile, saveSession, refresh, signOut],
+    [
+      ready,
+      user,
+      sessions,
+      guestSession,
+      setGuestSession,
+      isGuest,
+      startGuest,
+      exitGuest,
+      prefs,
+      updateProfile,
+      saveSession,
+      refresh,
+      signOut,
+    ],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

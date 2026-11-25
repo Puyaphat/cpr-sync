@@ -12,7 +12,10 @@ import { feedbackItems } from "@/lib/feedback-i18n";
 import { useI18n, type TKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/summary")({
-  validateSearch: (s: Record<string, unknown>): { id?: string } => ({ id: typeof s.id === "string" ? s.id : undefined }),
+  validateSearch: (s: Record<string, unknown>): { id?: string } => {
+    const id = s["id"];
+    return typeof id === "string" ? { id } : {};
+  },
   head: () => ({ meta: [{ title: "Summary — CPR Sync" }] }),
   component: Summary,
 });

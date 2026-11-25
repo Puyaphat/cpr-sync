@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Activity, ArrowRight, BarChart3, Users } from "lucide-react";
 import heroImage from "@/assets/cpr-hero.jpg";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,12 @@ export const Route = createFileRoute("/")({
 });
 
 function Welcome() {
-  const { user, ready } = useApp();
+  const { user, ready, startGuest } = useApp();
+  const navigate = useNavigate();
+  const handleGuest = () => {
+    startGuest();
+    navigate({ to: "/guest-practice" });
+  };
   const { t } = useI18n();
   return (
     <div className="min-h-dvh bg-secondary md:py-6">
@@ -83,6 +88,14 @@ function Welcome() {
             )}
             <Button asChild variant="glass" size="xl" className="w-full">
               <Link to="/login">{t("welcome.haveAccount")}</Link>
+            </Button>
+            <Button
+              variant="glass"
+              size="xl"
+              className="w-full"
+              onClick={handleGuest}
+            >
+              Continue as Guest
             </Button>
           </div>
         </div>

@@ -137,7 +137,7 @@ export function formatDuration(sec: number) {
 export function downsample<T>(items: T[], max = 60): T[] {
   if (items.length <= max) return items;
   const step = items.length / max;
-  return Array.from({ length: max }, (_, k) => items[Math.floor(k * step)]);
+  return Array.from({ length: max }, (_, k) => items[Math.floor(k * step)]!);
 }
 
 /** Classroom ranking: highest score first, ties broken by correct %, then name. */
@@ -170,7 +170,7 @@ export function sampleSessions(count = 6): PracticeSession[] {
   const rhythms: Rhythm[] = [110, 100, 120, 110, 110, 120];
   const base = Date.UTC(2026, 9, 1);
   return Array.from({ length: count }, (_, k) => {
-    const rhythm = rhythms[k % rhythms.length];
+    const rhythm = rhythms[k % rhythms.length]!;
     const skill = 0.45 + k * 0.08;
     const comps = sampleCompressions(rhythm, 120, Math.min(skill, 0.95), 11 + k * 7);
     const m = computeMetrics(comps, rhythm);

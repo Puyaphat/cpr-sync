@@ -166,7 +166,13 @@ export function Screen({
 }) {
   return (
     <AppFrame>
-      <ScreenHeader title={title} subtitle={subtitle} back={back} backTo={backTo} right={right} />
+      <ScreenHeader
+        title={title}
+        subtitle={subtitle ?? ""}
+        back={back}
+        {...(backTo ? { backTo } : {})}
+        right={right}
+      />
       <ScreenBody className={cn(!nav && "pb-8", bodyClassName)}>{children}</ScreenBody>
       {nav && <BottomNav />}
     </AppFrame>

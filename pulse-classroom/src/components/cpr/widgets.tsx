@@ -60,6 +60,7 @@ export function Pill({ children, tone = "primary", className }: { children: Reac
   );
 }
 
+
 export function StatCard({
   label,
   value,
@@ -67,6 +68,7 @@ export function StatCard({
   icon: Icon,
   tone = "primary",
   hint,
+  compact = false,
 }: {
   label: string;
   value: ReactNode;
@@ -74,22 +76,56 @@ export function StatCard({
   icon?: LucideIcon;
   tone?: Tone;
   hint?: ReactNode;
+  compact?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-3.5 shadow-card">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+    <div
+      className={cn(
+        "min-w-0 rounded-2xl border border-border bg-card shadow-card",
+        compact
+          ? "flex h-[82px] flex-col justify-between p-2.5 landscape:h-[76px]"
+          : "p-3.5"
+      )}
+    >
+      <div className="flex items-center justify-between gap-1">
+        <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          {label}
+        </span>
+
         {Icon && (
-          <span className={cn("grid size-7 place-items-center rounded-full", toneSoft[tone])}>
-            <Icon className="size-3.5" />
+          <span
+            className={cn(
+              "grid shrink-0 place-items-center rounded-full",
+              compact ? "size-6" : "size-7",
+              toneSoft[tone]
+            )}
+          >
+            <Icon className={compact ? "size-3" : "size-3.5"} />
           </span>
         )}
       </div>
-      <div className="mt-1.5 flex items-baseline gap-1">
-        <span className={cn("font-mono text-2xl font-bold tabular-nums", toneText[tone])}>{value}</span>
-        {unit && <span className="text-xs font-semibold text-muted-foreground">{unit}</span>}
+
+      <div className="flex min-w-0 items-baseline gap-1">
+        <span
+          className={cn(
+            "font-mono font-bold tabular-nums",
+            compact ? "text-xl" : "text-2xl",
+            toneText[tone]
+          )}
+        >
+          {value}
+        </span>
+
+        {unit && (
+          <span className="text-xs font-semibold text-muted-foreground">
+            {unit}
+          </span>
+        )}
       </div>
-      {hint && <div className="mt-1 text-[11px] text-muted-foreground">{hint}</div>}
+
+      {hint && (
+        <div className="text-[11px] text-muted-foreground">{hint}</div>
+      )}
     </div>
   );
 }
