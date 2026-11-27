@@ -95,7 +95,7 @@ function Welcome() {
               className="w-full"
               onClick={handleGuest}
             >
-              Continue as Guest
+              {t("welcome.continueGuest")}
             </Button>
           </div>
         </div>

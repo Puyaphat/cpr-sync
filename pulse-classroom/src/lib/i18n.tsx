@@ -48,6 +48,7 @@ const th = {
   "welcome.start": "เริ่มต้นใช้งาน",
   "welcome.haveAccount": "ฉันมีบัญชีอยู่แล้ว",
   "welcome.continueAs": "ดำเนินการต่อในชื่อ {name}",
+  "welcome.continueGuest": "ฝึกโดยไม่เข้าสู่ระบบ",
 
   // auth: login
   "login.title": "ยินดีต้อนรับกลับ",
@@ -300,6 +301,9 @@ const th = {
   "prac.depthOk": "ความลึกดี",
   "prac.depthBad": "ความลึกไม่ถูกต้อง",
   "prac.simNote": "ความลึก ตำแหน่งมือ และการคืนตัว เป็นค่าจำลอง เพราะโทรศัพท์ไม่มีเซนเซอร์ที่หุ่น",
+   // guest practice
+  "guest.practiceTitle": "ฝึก CPR สำหรับผู้เยี่ยมชม",
+  "guest.practiceCompleted": "ฝึก CPR เสร็จเรียบร้อยแล้ว!",
 
   // summary / history / trainee
   "sum.title": "สรุปผลการฝึก",
@@ -398,6 +402,7 @@ const en: Record<TKey, string> = {
   "welcome.start": "Get started",
   "welcome.haveAccount": "I already have an account",
   "welcome.continueAs": "Continue as {name}",
+  "welcome.continueGuest": "Continue as Guest",
 
   "login.title": "Welcome back",
   "login.subtitle": "Sign in to continue your CPR training.",
@@ -639,6 +644,9 @@ const en: Record<TKey, string> = {
   "prac.depthOk": "Depth good",
   "prac.depthBad": "Depth off",
   "prac.simNote": "Depth, hand position and recoil are simulated — a phone has no mannequin sensor.",
+  // guest practice
+  "guest.practiceTitle": "Guest CPR Practice",
+  "guest.practiceCompleted": "Practice completed!",
 
   "sum.title": "Session summary",
   "sum.notFound": "This session wasn't found",

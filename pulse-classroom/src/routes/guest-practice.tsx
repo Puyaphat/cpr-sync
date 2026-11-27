@@ -53,7 +53,7 @@ function GuestPractice() {
     };
 
     setGuestSession(result);
-    toast.success("Practice completed!");
+    toast.success(t("guest.practiceCompleted"));
     navigate({ to: "/guest-summary" });
   };
 
@@ -69,8 +69,8 @@ function GuestPractice() {
 
   return (
     <Screen
-      title="Guest CPR Practice"
-      subtitle={`Rhythm: ${prefs.rhythm} CPM`}
+      title={t("guest.practiceTitle")}
+      subtitle={t("prac.subtitle", { rhythm: prefs.rhythm })}
       back={false}
     >
       {status === "idle" && (
