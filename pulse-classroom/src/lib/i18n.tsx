@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 /**
- * Lightweight Thai / English i18n (no extra dependency).
- * - `t(key, { n: 3 })` replaces `{n}` in the string.
- * - The chosen language is stored in localStorage and defaults to Thai.
+- Lightweight Thai / English i18n (no extra dependency).
+- - `t(key, { n: 3 })` replaces `{n}` in the string.
+- - The chosen language is stored in localStorage and defaults to Thai.
  */
 
 const th = {
@@ -80,7 +80,7 @@ const th = {
   "reg.fullName": "ชื่อ-นามสกุล",
   "reg.email": "อีเมล",
   "reg.hospital": "โรงพยาบาล / สถาบัน",
-  "reg.school": "โรงเรียน / คณะ",
+  "reg.school": "สถานศึกษา",
   "reg.position": "ตำแหน่ง",
   "reg.cert": "เลขที่ใบรับรองผู้สอน",
   "reg.studentId": "รหัสนักศึกษา",
@@ -107,7 +107,7 @@ const th = {
   "reg.err.name": "กรอกชื่อ-นามสกุล",
   "reg.err.email": "กรอกอีเมลให้ถูกต้อง",
   "reg.err.instInstitution": "กรอกโรงพยาบาลหรือสถาบัน",
-  "reg.err.school": "กรอกโรงเรียนหรือคณะ",
+  "reg.err.school": "กรอกสถานศึกษา",
   "reg.err.position": "กรอกตำแหน่ง",
   "reg.err.password": "อย่างน้อย 6 ตัวอักษร",
   "reg.err.confirm": "รหัสผ่านไม่ตรงกัน",
@@ -293,7 +293,6 @@ const th = {
   "prac.time": "เวลา",
   "prac.count": "จำนวน",
   "prac.tapHint": "แตะหน้าอก (หรือกด Space) เพื่อกด",
-  "prac.demo": "โหมดสาธิตอัตโนมัติ",
   "prac.metronome": "เสียงเมโทรนอม",
   "prac.tooFew": "กดอย่างน้อย 5 ครั้งก่อนบันทึก",
   "prac.saved": "บันทึกผลแล้ว",
@@ -301,7 +300,7 @@ const th = {
   "prac.depthOk": "ความลึกดี",
   "prac.depthBad": "ความลึกไม่ถูกต้อง",
   "prac.simNote": "ความลึก ตำแหน่งมือ และการคืนตัว เป็นค่าจำลอง เพราะโทรศัพท์ไม่มีเซนเซอร์ที่หุ่น",
-   // guest practice
+  // guest practice
   "guest.practiceTitle": "ฝึก CPR สำหรับผู้เยี่ยมชม",
   "guest.practiceCompleted": "ฝึก CPR เสร็จเรียบร้อยแล้ว!",
 
@@ -351,7 +350,6 @@ const th = {
   "prof.prefs": "การตั้งค่า",
   "prof.sound": "เสียงเมโทรนอม",
   "prof.haptics": "การสั่น",
-  "prof.autoDemo": "โหมดสาธิตอัตโนมัติ",
   "prof.becomeInstructor": "เปิดสิทธิ์ผู้สอน",
   "prof.becomeInstructorText": "ใส่รหัสผู้สอนเพื่อสร้างห้องเรียนและเปิดหน้าจอ Monitor",
   "prof.activate": "เปิดสิทธิ์",
@@ -432,7 +430,7 @@ const en: Record<TKey, string> = {
   "reg.fullName": "Full name",
   "reg.email": "Email",
   "reg.hospital": "Hospital / Institution",
-  "reg.school": "School / Faculty",
+  "reg.school": "Institution",
   "reg.position": "Position",
   "reg.cert": "Instructor certificate no.",
   "reg.studentId": "Student ID",
@@ -459,7 +457,7 @@ const en: Record<TKey, string> = {
   "reg.err.name": "Enter your full name",
   "reg.err.email": "Enter a valid email",
   "reg.err.instInstitution": "Enter your hospital or institution",
-  "reg.err.school": "Enter your school or faculty",
+  "reg.err.school": "Enter your institution",
   "reg.err.position": "Enter your position",
   "reg.err.password": "At least 6 characters",
   "reg.err.confirm": "Passwords don't match",
@@ -636,7 +634,6 @@ const en: Record<TKey, string> = {
   "prac.time": "Time",
   "prac.count": "Count",
   "prac.tapHint": "Tap the chest (or press Space) to compress",
-  "prac.demo": "Auto demo mode",
   "prac.metronome": "Metronome sound",
   "prac.tooFew": "Do at least 5 compressions before saving",
   "prac.saved": "Result saved",
@@ -691,7 +688,6 @@ const en: Record<TKey, string> = {
   "prof.prefs": "Preferences",
   "prof.sound": "Metronome sound",
   "prof.haptics": "Haptics",
-  "prof.autoDemo": "Auto demo mode",
   "prof.becomeInstructor": "Unlock instructor access",
   "prof.becomeInstructorText": "Enter an instructor code to create classrooms and open the Monitor screen.",
   "prof.activate": "Unlock",

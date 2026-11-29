@@ -1,4 +1,3 @@
-
 import { Activity, Gauge, Hash, Ruler, Target } from "lucide-react";
 import type { useCompressionEngine } from "@/hooks/use-compression-engine";
 import { formatDuration, isDepthOk, isRateOk } from "@/lib/cpr";
@@ -19,7 +18,7 @@ export function PracticePanel({
   durationSec?: number;
 }) {
   const { t } = useI18n();
-  const { metrics, last, currentRate, elapsedSec, status, compressions } = engine;
+  const { metrics, last, currentRate, elapsedSec, status, compressions, countdown } = engine;
 
   const remaining = durationSec
     ? Math.max(0, durationSec - elapsedSec)
@@ -37,7 +36,26 @@ export function PracticePanel({
   const depthOk = last ? isDepthOk(last.depth) : null;
 
   return (
-    <div className="grid grid-cols-1 gap-3 landscape:grid-cols-[0.9fr_1.1fr] landscape:items-center landscape:gap-4">
+    <div className="relative grid grid-cols-1 gap-3 landscape:grid-cols-[0.9fr_1.1fr] landscape:items-center landscape:gap-4">
+      {countdown !== null && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/85 backdrop-blur-sm"
+          aria-live="assertive"
+        >
+          <p className="mb-2 text-sm font-bold tracking-wide text-muted-foreground">
+            {t("room.getReady")}
+          </p>
+          <div
+            key={countdown}
+            className="animate-compress font-mono text-[8rem] font-black leading-none text-primary sm:text-[10rem]"
+          >
+            {countdown}
+          </div>
+          <p className="mt-4 text-xs font-medium text-muted-foreground">
+            {t("prac.subtitle", { rhythm })}
+          </p>
+        </div>
+      )}
 
       {/* LEFT: TIMER AND PERFORMANCE */}
       <div className="min-w-0 space-y-3 landscape:space-y-2">

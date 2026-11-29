@@ -11,10 +11,15 @@ import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/join")({
   // /join?code=123456 comes from the QR code on the instructor's Monitor screen.
-  validateSearch: (s: Record<string, unknown>): { code?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { code?: string | undefined } => {
     // TanStack Router JSON-parses search values, so "482915" arrives as a number.
-    code: typeof s.code === "string" || typeof s.code === "number" ? String(s.code).replace(/\W/g, "").slice(0, 6) : undefined,
-  }),
+    const rawCode = s["code"];
+    const parsedCode =
+      typeof rawCode === "string" || typeof rawCode === "number"
+        ? String(rawCode).replace(/\W/g, "").slice(0, 6)
+        : undefined;
+    return parsedCode !== undefined ? { code: parsedCode } : {};
+  },
   head: () => ({ meta: [{ title: "Join classroom — CPR Sync" }] }),
   component: Join,
 });
@@ -29,16 +34,20 @@ function Join() {
 
   useEffect(() => input.current?.focus(), []);
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     const clean = code.trim().toUpperCase();
-    if (clean.length !== 6) return toast.error(t("join.invalid"));
+    if (clean.length !== 6) {
+      toast.error(t("join.invalid"));
+      return;
+    }
     setLoading(true);
     const { data, error } = await supabase.rpc("join_classroom", { _code: clean });
     setLoading(false);
     if (error || !data) {
       const m = error?.message ?? "";
-      return toast.error(m.includes("not found") ? t("join.notFound") : m.includes("ended") ? t("join.ended") : t("common.errorGeneric"));
+      toast.error(m.includes("not found") ? t("join.notFound") : m.includes("ended") ? t("join.ended") : t("common.errorGeneric"));
+      return;
     }
     navigate({ to: "/room/$roomId", params: { roomId: data } });
   };

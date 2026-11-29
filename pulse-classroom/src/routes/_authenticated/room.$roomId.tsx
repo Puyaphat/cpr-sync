@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Hourglass, LogOut, Pause, Trophy, Users } from "lucide-react";
+import { Clock, Hourglass, LogOut, Pause, Trophy, Users } from "lucide-react";
 import { toast } from "sonner";
 import { AppFrame, ScreenBody, ScreenHeader } from "@/components/cpr/shell";
 import { PracticePanel } from "@/components/cpr/practice-panel";
@@ -17,6 +17,13 @@ export const Route = createFileRoute("/_authenticated/room/$roomId")({
   head: () => ({ meta: [{ title: "Classroom — CPR Sync" }] }),
   component: TraineeRoom,
 });
+
+function formatRoomDuration(sec: number): string {
+  if (sec === 30) return "30 วินาที — ทดลองระบบ";
+  if (sec === 60) return "1 นาที — ฝึกระยะสั้น";
+  if (sec === 120) return "2 นาที — ฝึกมาตรฐาน";
+  return sec < 60 ? `${sec} วินาที` : `${Math.round(sec / 60)} นาที`;
+}
 
 function TraineeRoom() {
   const { roomId } = Route.useParams();
@@ -77,7 +84,6 @@ function TraineeRoom() {
   const engine = useCompressionEngine({
     rhythm: room?.rhythm ?? prefs.rhythm,
     ...(room ? { durationSec: room.duration_sec } : {}),
-    autoDemo: prefs.settings.autoDemo,
     sound: prefs.settings.sound,
     haptics: prefs.settings.haptics,
     onFinish,
@@ -140,15 +146,17 @@ function TraineeRoom() {
   const header = (
     <ScreenHeader
       title={room?.name ?? t("common.loading")}
-      subtitle={room ? `${room.code} · ${room.instructor_name}` : undefined}
+      {...(room ? { subtitle: `${room.code} · ${room.instructor_name}` } : {})}
       back={false}
-      right={
-        room?.status === "live" ? (
-          <Pill tone="danger">
-            <span className="size-1.5 animate-pulse rounded-full bg-danger" /> {t("room.live")}
-          </Pill>
-        ) : undefined
-      }
+      {...(room?.status === "live"
+        ? {
+            right: (
+              <Pill tone="danger">
+                <span className="size-1.5 animate-pulse rounded-full bg-danger" /> {t("room.live")}
+              </Pill>
+            ),
+          }
+        : {})}
     />
   );
 
@@ -183,9 +191,14 @@ function TraineeRoom() {
             </span>
             <h2 className="text-xl font-extrabold">{t("room.waitTitle")}</h2>
             <p className="text-sm text-muted-foreground">{t("room.waitText", { name: room.name })}</p>
-            <Pill tone="info">
-              <Users className="size-3" /> {t("room.inRoom", { n: members.length })}
-            </Pill>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Pill tone="info">
+                <Users className="size-3" /> {t("room.inRoom", { n: members.length })}
+              </Pill>
+              <Pill tone="info">
+                <Clock className="size-3" /> {formatRoomDuration(room.duration_sec)}
+              </Pill>
+            </div>
             <div className="mt-2 flex max-w-xs flex-wrap justify-center gap-1.5">
               {members.slice(0, 12).map((m) => (
                 <span key={m.id} className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">

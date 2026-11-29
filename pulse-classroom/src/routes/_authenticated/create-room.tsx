@@ -23,7 +23,11 @@ export const Route = createFileRoute("/_authenticated/create-room")({
   ),
 });
 
-const DURATIONS = [60, 120, 180, 300, 600];
+const DURATION_OPTIONS = [
+  { sec: 30, label: "30 วินาที", desc: "ทดลองระบบ" },
+  { sec: 60, label: "1 นาที", desc: "ฝึกระยะสั้น" },
+  { sec: 120, label: "2 นาที", desc: "ฝึกมาตรฐาน" },
+] as const;
 
 function CreateRoom() {
   const { prefs, setRhythm } = useApp();
@@ -34,13 +38,19 @@ function CreateRoom() {
   const [duration, setDuration] = useState(120);
   const [busy, setBusy] = useState(false);
 
-  const create = async (e: React.FormEvent) => {
+  const create = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    if (!name.trim()) return toast.error(t("create.nameRequired"));
+    if (!name.trim()) {
+      toast.error(t("create.nameRequired"));
+      return;
+    }
     setBusy(true);
     const { data, error } = await supabase.rpc("create_classroom", { _name: name.trim(), _rhythm: prefs.rhythm, _duration_sec: duration });
     setBusy(false);
-    if (error || !data) return toast.error(error?.message ?? t("common.errorGeneric"));
+    if (error || !data) {
+      toast.error(error?.message ?? t("common.errorGeneric"));
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["my-rooms"] });
     navigate({ to: "/monitor/$roomId", params: { roomId: data.id } });
   };
@@ -63,19 +73,29 @@ function CreateRoom() {
       </Card>
       <Card className="space-y-3">
         <div className="text-sm font-bold">{t("create.duration")}</div>
-        <div className="grid grid-cols-5 gap-2">
-          {DURATIONS.map((d) => (
+        <div className="grid grid-cols-3 gap-2">
+          {DURATION_OPTIONS.map((item) => (
             <button
-              key={d}
+              key={item.sec}
               type="button"
-              onClick={() => setDuration(d)}
-              aria-pressed={duration === d}
+              onClick={() => setDuration(item.sec)}
+              aria-pressed={duration === item.sec}
               className={cn(
-                "rounded-2xl border-2 py-3 text-center text-sm font-bold transition",
-                duration === d ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/40",
+                "flex flex-col items-center justify-center rounded-2xl border-2 px-2 py-3 text-center transition",
+                duration === item.sec
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card hover:border-primary/40",
               )}
             >
-              {t("create.minutes", { n: d / 60 })}
+              <span className="text-sm font-extrabold">{item.label}</span>
+              <span
+                className={cn(
+                  "mt-0.5 text-xs",
+                  duration === item.sec ? "text-primary-foreground/85" : "text-muted-foreground",
+                )}
+              >
+                {item.desc}
+              </span>
             </button>
           ))}
         </div>

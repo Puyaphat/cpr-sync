@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
-import { ArrowLeft, BarChart3, Maximize2, Pause, Play, Square, Users, X } from "lucide-react";
+import { ArrowLeft, BarChart3, Crown, Maximize2, Pause, Play, Square, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { LangToggle, useI18n, type TKey } from "@/lib/i18n";
 import { Logo, ThemeToggle } from "@/components/cpr/shell";
@@ -19,6 +19,8 @@ export const Route = createFileRoute("/_authenticated/monitor/$roomId")({
 
 const ROW_H = 76; // px, includes the gap — rows are absolutely positioned so rank changes animate smoothly
 const medal = ["bg-amber-400 text-amber-950", "bg-slate-300 text-slate-900", "bg-orange-400 text-orange-950"];
+
+type RankedMember = Member & { name: string; correctPct: number };
 
 function Monitor() {
   const { roomId } = Route.useParams();
@@ -48,7 +50,7 @@ function Monitor() {
   }, [room?.status]);
 
   const ranked = useMemo(
-    () => rankStudents(members.map((m) => ({ ...m, name: m.display_name, correctPct: m.correct_pct }))) as (Member & { name: string; correctPct: number })[],
+    () => rankStudents(members.map((m) => ({ ...m, name: m.display_name, correctPct: m.correct_pct }))) as RankedMember[],
     [members],
   );
 
@@ -59,6 +61,7 @@ function Monitor() {
   const status = room.status;
   const lobby = status === "waiting";
   const allDone = status === "live" && members.length > 0 && members.every((m) => m.status === "done");
+  const showPodium = (status === "ended" || allDone) && ranked.length > 0;
   const remaining = Math.max(0, room.duration_sec - elapsed);
 
   const change = async (next: "live" | "paused" | "ended", opts?: { resume?: boolean }) => {
@@ -175,6 +178,8 @@ function Monitor() {
             <div className="mb-4 rounded-2xl bg-success px-5 py-3 text-center text-lg font-bold text-white">{t("mon.allDone")}</div>
           )}
 
+          {showPodium && <Podium ranked={ranked} />}
+
           {/* column headings (hidden on phones) */}
           <div className="mb-2 hidden grid-cols-[3.5rem_minmax(0,1fr)_7rem_6rem_9rem_5.5rem] gap-4 px-5 text-xs font-bold uppercase tracking-widest opacity-60 md:grid">
             <span>{t("mon.rank")}</span>
@@ -225,7 +230,66 @@ function Monitor() {
   );
 }
 
-function Row({ m, i, rhythm }: { m: Member & { name: string; correctPct: number }; i: number; rhythm: number }) {
+function Podium({ ranked }: { ranked: RankedMember[] }) {
+  const first = ranked[0];
+  const second = ranked[1];
+  const third = ranked[2];
+
+  // ลำดับการวางคอลัมน์ซ้าย -> กลาง -> ขวา: อันดับ 2 | อันดับ 1 | อันดับ 3
+  const slots = [
+    second ? { member: second, rank: 2, barClass: "h-28 sm:h-32 bg-slate-300/20 border-slate-300/40", badgeClass: medal[1] } : null,
+    first ? { member: first, rank: 1, barClass: "h-36 sm:h-44 bg-amber-400/25 border-amber-300/60", badgeClass: medal[0] } : null,
+    third ? { member: third, rank: 3, barClass: "h-24 sm:h-28 bg-orange-400/20 border-orange-300/40", badgeClass: medal[2] } : null,
+  ];
+
+  return (
+    <div className="mb-8 rounded-[2rem] border border-white/15 bg-white/10 px-4 pt-6 pb-4 backdrop-blur md:px-8">
+      <div className="mx-auto grid max-w-3xl grid-cols-3 items-end gap-2 sm:gap-5">
+        {slots.map((slot, idx) => {
+          if (!slot) {
+            return <div key={idx} className="h-24" />;
+          }
+          const { member, rank, barClass, badgeClass } = slot;
+          const isFirst = rank === 1;
+
+          return (
+            <div key={member.id} className="flex min-w-0 flex-col items-center text-center">
+              {isFirst && <Crown className="mb-1 size-7 text-amber-300 sm:size-8" />}
+              <span
+                className={cn(
+                  "mb-2 grid place-items-center rounded-full font-mono font-black shadow",
+                  isFirst ? "size-11 text-xl sm:size-12" : "size-9 text-base sm:size-10",
+                  badgeClass,
+                )}
+              >
+                {rank}
+              </span>
+              <div className="w-full truncate text-sm font-extrabold sm:text-lg md:text-xl">
+                {member.name}
+              </div>
+              <div className="mt-0.5 font-mono text-lg font-black tabular-nums sm:text-2xl">
+                {member.score}
+              </div>
+              <div className="text-[11px] opacity-75 sm:text-xs">
+                {member.correct_pct}%
+              </div>
+              <div
+                className={cn(
+                  "mt-2.5 flex w-full items-start justify-center rounded-t-2xl border-t-2 pt-2.5 font-mono text-xl font-black opacity-90 sm:text-2xl",
+                  barClass,
+                )}
+              >
+                #{rank}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Row({ m, i, rhythm }: { m: RankedMember; i: number; rhythm: number }) {
   const { t } = useI18n();
   const started = m.status !== "waiting" || m.compressions > 0;
   const rateOk = isRateOk(m.rate, rhythm);

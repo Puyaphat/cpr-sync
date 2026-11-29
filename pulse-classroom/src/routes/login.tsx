@@ -11,7 +11,10 @@ import { useI18n } from "@/lib/i18n";
 import { safeRedirect } from "@/lib/redirect";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (s: Record<string, unknown>): { redirect?: string } => ({ redirect: safeRedirect(s.redirect) }),
+  validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined } => {
+    const nextRedirect = safeRedirect(s["redirect"]);
+    return nextRedirect !== undefined ? { redirect: nextRedirect } : {};
+  },
   head: () => ({
     meta: [
       { title: "Sign in — CPR Sync" },
@@ -33,22 +36,34 @@ function Login() {
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    if (!email || !password) return toast.error(t("login.enterBoth"));
+    if (!email || !password) {
+      toast.error(t("login.enterBoth"));
+      return;
+    }
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setLoading(false);
-    if (error) return toast.error(error.message === "Invalid login credentials" ? t("login.wrong") : error.message);
+    if (error) {
+      toast.error(error.message === "Invalid login credentials" ? t("login.wrong") : error.message);
+      return;
+    }
     goNext();
   };
 
-  const forgot = async () => {
-    if (!email) return toast.info(t("login.typeEmailFirst"));
+  const forgot = async (): Promise<void> => {
+    if (!email) {
+      toast.info(t("login.typeEmailFirst"));
+      return;
+    }
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
     });
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success(t("login.resetSent"));
   };
 

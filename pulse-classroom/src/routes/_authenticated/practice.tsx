@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Pause, Play, RotateCcw, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -10,16 +11,24 @@ import { useCompressionEngine } from "@/hooks/use-compression-engine";
 import { useApp } from "@/lib/app-store";
 import { computeMetrics, type Compression } from "@/lib/cpr";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/practice")({
   head: () => ({ meta: [{ title: "Practice — CPR Sync" }] }),
   component: Practice,
 });
 
+const DURATION_OPTIONS = [
+  { sec: 30, label: "30 วินาที", desc: "ทดลองระบบ" },
+  { sec: 60, label: "1 นาที", desc: "ฝึกระยะสั้น" },
+  { sec: 120, label: "2 นาที", desc: "ฝึกมาตรฐาน" },
+] as const;
+
 function Practice() {
   const { prefs, setRhythm, setSettings, saveSession } = useApp();
   const { t } = useI18n();
   const navigate = useNavigate();
+  const [duration, setDuration] = useState(120);
 
   const onFinish = async (comps: Compression[], elapsed: number) => {
     if (comps.length < 5) {
@@ -45,7 +54,7 @@ function Practice() {
 
   const engine = useCompressionEngine({
     rhythm: prefs.rhythm,
-    autoDemo: prefs.settings.autoDemo,
+    durationSec: duration,
     sound: prefs.settings.sound,
     haptics: prefs.settings.haptics,
     onFinish,
@@ -64,13 +73,40 @@ function Practice() {
         <Card className="space-y-3">
           <div className="text-sm font-bold">{t("prac.rhythm")}</div>
           <RhythmPicker value={prefs.rhythm} onChange={setRhythm} />
+
+          <div className="space-y-2 pt-1">
+            <div className="text-sm font-bold">{t("create.duration")}</div>
+            <div className="grid grid-cols-3 gap-2">
+              {DURATION_OPTIONS.map((item) => (
+                <button
+                  key={item.sec}
+                  type="button"
+                  onClick={() => setDuration(item.sec)}
+                  aria-pressed={duration === item.sec}
+                  className={cn(
+                    "flex flex-col items-center justify-center rounded-2xl border-2 px-2 py-2.5 text-center transition",
+                    duration === item.sec
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card hover:border-primary/40",
+                  )}
+                >
+                  <span className="text-xs font-extrabold sm:text-sm">{item.label}</span>
+                  <span
+                    className={cn(
+                      "mt-0.5 text-[11px]",
+                      duration === item.sec ? "text-primary-foreground/85" : "text-muted-foreground",
+                    )}
+                  >
+                    {item.desc}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <label className="flex items-center justify-between text-sm font-medium">
             {t("prac.metronome")}
             <Switch checked={prefs.settings.sound} onCheckedChange={(v) => setSettings({ sound: v })} />
-          </label>
-          <label className="flex items-center justify-between text-sm font-medium">
-            {t("prac.demo")}
-            <Switch checked={prefs.settings.autoDemo} onCheckedChange={(v) => setSettings({ autoDemo: v })} />
           </label>
         </Card>
       )}

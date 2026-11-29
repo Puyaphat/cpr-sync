@@ -28,7 +28,7 @@ const tooltipStyle = {
   labelStyle: { color: "var(--muted-foreground)" },
 };
 
-function Frame({ height = 180, children }: { height?: number; children: React.ReactElement }) {
+function Frame({ height = 180, children }: { height?: number | undefined; children: React.ReactElement }) {
   return (
     <div style={{ height }} className="w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -39,7 +39,7 @@ function Frame({ height = 180, children }: { height?: number; children: React.Re
 }
 
 /** Compression rate vs the target rhythm band. */
-export function RateChart({ series, rhythm, height }: { series: SeriesPoint[]; rhythm: number; height?: number }) {
+export function RateChart({ series, rhythm, height }: { series: SeriesPoint[]; rhythm: number; height?: number | undefined }) {
   const data = downsample(series.filter((p) => p.rate !== null), 80);
   return (
     <Frame height={height}>
@@ -57,7 +57,7 @@ export function RateChart({ series, rhythm, height }: { series: SeriesPoint[]; r
 }
 
 /** Compression depth vs the 5–6 cm guideline window. */
-export function DepthChart({ series, height }: { series: SeriesPoint[]; height?: number }) {
+export function DepthChart({ series, height }: { series: SeriesPoint[]; height?: number | undefined }) {
   const data = downsample(series, 80);
   return (
     <Frame height={height}>
@@ -80,7 +80,7 @@ export function DepthChart({ series, height }: { series: SeriesPoint[]; height?:
 }
 
 /** Consistency: how far each 10-compression window's average rate drifts from the target. */
-export function ConsistencyChart({ series, rhythm, height = 160 }: { series: SeriesPoint[]; rhythm: number; height?: number }) {
+export function ConsistencyChart({ series, rhythm, height = 160 }: { series: SeriesPoint[]; rhythm: number; height?: number | undefined }) {
   const rates = series.map((p) => p.rate).filter((r): r is number => r !== null);
   const data: { block: string; drift: number }[] = [];
   for (let k = 0; k < rates.length; k += 10) {
@@ -107,7 +107,7 @@ export function ConsistencyChart({ series, rhythm, height = 160 }: { series: Ser
 }
 
 /** Score progress across sessions (oldest → newest). */
-export function ProgressChart({ sessions, height = 180 }: { sessions: PracticeSession[]; height?: number }) {
+export function ProgressChart({ sessions, height = 180 }: { sessions: PracticeSession[]; height?: number | undefined }) {
   const data = [...sessions]
     .reverse()
     .map((s, k) => ({ n: k + 1, score: s.score, correct: s.correctPct, date: new Date(s.date).toLocaleDateString() }));
@@ -128,7 +128,7 @@ export function ProgressChart({ sessions, height = 180 }: { sessions: PracticeSe
 export type StudentBar = { name: string; score: number; rate: number; depth: number };
 
 /** Classroom comparison of student scores; students needing improvement in red. */
-export function ClassScoreChart({ students, height = 220 }: { students: StudentBar[]; height?: number }) {
+export function ClassScoreChart({ students, height = 220 }: { students: StudentBar[]; height?: number | undefined }) {
   const data = students.map((s) => ({ ...s, short: s.name.split(" ")[0] }));
   return (
     <Frame height={height}>
@@ -149,7 +149,7 @@ export function ClassScoreChart({ students, height = 220 }: { students: StudentB
 }
 
 /** Per-student average rate vs target rhythm. */
-export function ClassRateChart({ students, rhythm, height = 200 }: { students: StudentBar[]; rhythm: number; height?: number }) {
+export function ClassRateChart({ students, rhythm, height = 200 }: { students: StudentBar[]; rhythm: number; height?: number | undefined }) {
   const data = students.map((s) => ({ ...s, short: s.name.split(" ")[0] }));
   return (
     <Frame height={height}>
@@ -166,7 +166,7 @@ export function ClassRateChart({ students, rhythm, height = 200 }: { students: S
 }
 
 /** Historical classroom average score per session. */
-export function ClassHistoryChart({ points, height = 180 }: { points: { label: string; avg: number }[]; height?: number }) {
+export function ClassHistoryChart({ points, height = 180 }: { points: { label: string; avg: number }[]; height?: number | undefined }) {
   return (
     <Frame height={height}>
       <AreaChart data={points} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>

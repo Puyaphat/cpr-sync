@@ -15,15 +15,19 @@ export function AuthLayout({
 }: {
   title: string;
   headerTitle: string;
-  headerSubtitle?: string;
+  headerSubtitle?: string | undefined;
   subtitle: ReactNode;
   children: ReactNode;
-  footer?: ReactNode;
-  backTo?: string;
+  footer?: ReactNode | undefined;
+  backTo?: string | undefined;
 }) {
   return (
     <AppFrame>
-      <ScreenHeader title={headerTitle} subtitle={headerSubtitle} backTo={backTo} />
+      <ScreenHeader
+        title={headerTitle}
+        {...(headerSubtitle !== undefined ? { subtitle: headerSubtitle } : {})}
+        backTo={backTo}
+      />
       <div className="flex flex-1 flex-col px-5 pb-8 pt-6 md:px-8">
         <Logo />
         <h2 className="mt-6 text-2xl font-extrabold tracking-tight">{title}</h2>
@@ -43,10 +47,10 @@ export function Field({
   className,
 }: {
   label: string;
-  hint?: string;
-  error?: string;
+  hint?: string | undefined;
+  error?: string | undefined;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <label className={cn("block", className)}>

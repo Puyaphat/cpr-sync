@@ -138,10 +138,6 @@ function Profile() {
           {t("prof.haptics")}
           <Switch checked={prefs.settings.haptics} onCheckedChange={(v) => setSettings({ haptics: v })} />
         </label>
-        <label className="flex items-center justify-between text-sm font-medium">
-          {t("prof.autoDemo")}
-          <Switch checked={prefs.settings.autoDemo} onCheckedChange={(v) => setSettings({ autoDemo: v })} />
-        </label>
       </Card>
 
       <Button

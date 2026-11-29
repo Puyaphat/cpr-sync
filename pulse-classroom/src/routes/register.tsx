@@ -14,10 +14,15 @@ import { safeRedirect } from "@/lib/redirect";
 type Role = "trainee" | "instructor";
 
 export const Route = createFileRoute("/register")({
-  validateSearch: (s: Record<string, unknown>): { role?: Role; redirect?: string } => ({
-    role: s.role === "instructor" ? "instructor" : s.role === "trainee" ? "trainee" : undefined,
-    redirect: safeRedirect(s.redirect),
-  }),
+  validateSearch: (s: Record<string, unknown>): { role?: Role | undefined; redirect?: string | undefined } => {
+    const rawRole = s["role"];
+    const role: Role | undefined = rawRole === "instructor" ? "instructor" : rawRole === "trainee" ? "trainee" : undefined;
+    const redirect = safeRedirect(s["redirect"]);
+    return {
+      ...(role !== undefined ? { role } : {}),
+      ...(redirect !== undefined ? { redirect } : {}),
+    };
+  },
   head: () => ({
     meta: [
       { title: "Create account — CPR Sync" },
@@ -58,7 +63,7 @@ function Register() {
     return Object.keys(e).length === 0;
   };
 
-  const submit = async (ev: React.FormEvent) => {
+  const submit = async (ev: React.FormEvent): Promise<void> => {
     ev.preventDefault();
     if (!validate()) return;
     setLoading(true);
@@ -80,7 +85,8 @@ function Register() {
     });
     if (error) {
       setLoading(false);
-      return toast.error(error.message);
+      toast.error(error.message);
+      return;
     }
     if (!data.session) {
       // Email confirmation is on: keep the code until the first sign-in.

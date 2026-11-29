@@ -12,3 +12,4 @@ dist/
 .netlify/
 
 *.logpulse-classroom/src/lib/oracleJdk-27/
+.DS_Store
