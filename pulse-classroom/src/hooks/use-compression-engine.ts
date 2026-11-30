@@ -5,9 +5,9 @@ type Status = "idle" | "running" | "paused" | "finished";
 export type SensorStatus = "idle" | "calibrating" | "active" | "permission_denied" | "unsupported";
 export type CountdownStep = 1 | 2 | 3;
 
-// ปรับจูนตามแรงกดจริงบนหุ่น (แนะนำเริ่มที่ 6.5 - 9.0 หลังหัก baseline แล้วค่อยจูนหน้างาน)
-const ACCEL_PEAK_THRESHOLD = 7.5;
-const RELEASE_THRESHOLD = 2.5;
+// ปรับให้จับแรงกดนุ่มนวลขึ้นบนหุ่น (หลังหัก baseline แล้ว)
+const ACCEL_PEAK_THRESHOLD = 3.8;
+const RELEASE_THRESHOLD = 1.2;
 const MIN_COMPRESSION_INTERVAL_MS = 320; // กันนับเบิ้ล (~187 CPM max)
 const MAX_INTERVAL_FOR_RATE_MS = 2500;
 const CALIBRATION_MS = 800; // วางเครื่องนิ่ง ๆ 0.8s แรกเพื่อวัดค่าฐานของเครื่อง
@@ -119,11 +119,13 @@ export function useCompressionEngine({
         interval && interval < MAX_INTERVAL_FOR_RATE_MS ? Math.round(60000 / interval) : null;
       const fast = rate !== null && rate > 130;
 
+      // ปรับให้ค่าความลึกตอบสนองนุ่มนวลขึ้นเมื่อลด threshold ลง
+      const normalizedForce = Math.max(0, peakForce - ACCEL_PEAK_THRESHOLD);
       const estimatedDepth =
         Math.round(
           Math.max(
-            3.0,
-            Math.min(7.5, 4.2 + Math.min(2.5, peakForce * 0.22) - (fast ? 0.3 : 0)),
+            4.2,
+            Math.min(6.5, 4.8 + Math.min(1.5, normalizedForce * 0.25) - (fast ? 0.2 : 0)),
           ) * 10,
         ) / 10;
 
@@ -340,8 +342,8 @@ export function useCompressionEngine({
           : 9.81;
 
       const rawDelta = Math.abs(mag - base);
-      // Low-pass filter ลดสัญญาณรบกวนเล็กน้อย
-      smoothDelta.current = smoothDelta.current * 0.5 + rawDelta * 0.5;
+      // Low-pass filter สมดุลระหว่างความไวกับความนิ่ง
+      smoothDelta.current = smoothDelta.current * 0.35 + rawDelta * 0.65;
 
       if (e.rotationRate) {
         const rx = Math.abs(e.rotationRate.alpha ?? 0);

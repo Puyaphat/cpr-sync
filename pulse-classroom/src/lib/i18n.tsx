@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 /**
-- Lightweight Thai / English i18n (no extra dependency).
-- - `t(key, { n: 3 })` replaces `{n}` in the string.
-- - The chosen language is stored in localStorage and defaults to Thai.
+ * Lightweight Thai / English i18n (no extra dependency).
+ * - `t(key, { n: 3 })` replaces `{n}` in the string.
+ * - The chosen language is stored in localStorage and defaults to Thai.
  */
 
 const th = {
@@ -280,7 +280,7 @@ const th = {
   "room.live": "สด",
 
   // practice
-  "prac.title": "ฝึกกดหน้าอก",
+  "prac.title": "ฝึกปั๊มหน้าอก",
   "prac.subtitle": "จังหวะ {rhythm} ครั้ง/นาที",
   "prac.rhythm": "จังหวะเป้าหมาย",
   "prac.start": "เริ่มฝึก",
@@ -292,7 +292,7 @@ const th = {
   "prac.depth": "ความลึก",
   "prac.time": "เวลา",
   "prac.count": "จำนวน",
-  "prac.tapHint": "แตะหน้าอก (หรือกด Space) เพื่อกด",
+  "prac.tapHint": "ปั๊มหน้าอก (หรือกด Space) เพื่อกด",
   "prac.metronome": "เสียงเมโทรนอม",
   "prac.tooFew": "กดอย่างน้อย 5 ครั้งก่อนบันทึก",
   "prac.saved": "บันทึกผลแล้ว",
@@ -621,7 +621,7 @@ const en: Record<TKey, string> = {
   "room.timeLeft": "{time} left",
   "room.live": "LIVE",
 
-  "prac.title": "Compression practice",
+  "prac.title": "Chest compression practice",
   "prac.subtitle": "Rhythm {rhythm} cpm",
   "prac.rhythm": "Target rhythm",
   "prac.start": "Start",
@@ -633,7 +633,7 @@ const en: Record<TKey, string> = {
   "prac.depth": "Depth",
   "prac.time": "Time",
   "prac.count": "Count",
-  "prac.tapHint": "Tap the chest (or press Space) to compress",
+  "prac.tapHint": "Compress the chest (or press Space) to compress",
   "prac.metronome": "Metronome sound",
   "prac.tooFew": "Do at least 5 compressions before saving",
   "prac.saved": "Result saved",

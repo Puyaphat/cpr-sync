@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MonitorPlay, Plus, Trash2, Users } from "lucide-react";
+import { HeartPulse, MonitorPlay, Plus, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { InstructorOnly, Screen } from "@/components/cpr/shell";
 import { Card, EmptyState, Pill, type Tone } from "@/components/cpr/widgets";
@@ -47,16 +47,23 @@ function InstructorDashboard() {
 
   return (
     <>
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-2xl font-extrabold">{t("inst.title")}</h2>
           <p className="text-sm text-muted-foreground">{t("inst.subtitle")}</p>
         </div>
-        <Button asChild>
-          <Link to="/create-room">
-            <Plus /> {t("inst.create")}
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" asChild>
+            <Link to="/practice">
+              <HeartPulse /> {t("home.individual")}
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link to="/create-room">
+              <Plus /> {t("inst.create")}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {rooms.isLoading && <p className="py-10 text-center text-sm text-muted-foreground">{t("common.loading")}</p>}
@@ -66,9 +73,14 @@ function InstructorDashboard() {
           title={t("inst.empty")}
           text={t("inst.emptyText")}
           action={
-            <Button asChild>
-              <Link to="/create-room">{t("inst.create")}</Link>
-            </Button>
+            <div className="flex items-center justify-center gap-2">
+              <Button variant="outline" asChild>
+                <Link to="/practice">{t("home.individual")}</Link>
+              </Button>
+              <Button asChild>
+                <Link to="/create-room">{t("inst.create")}</Link>
+              </Button>
+            </div>
           }
         />
       )}
